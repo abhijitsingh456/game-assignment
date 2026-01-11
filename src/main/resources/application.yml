@@ -1,0 +1,26 @@
+# ===================================================================
+#  COMMON CONFIG (applies to all environments)
+# ===================================================================
+spring:
+  application:
+    name: inventory_management
+
+  profiles:
+    active: local   # Default profile while developing
+
+  jackson:
+    serialization:
+      INDENT_OUTPUT: true
+
+
+server:
+  port: 8080
+  error:
+    include-message: always
+    include-binding-errors: always
+
+logging:
+  level:
+    root: INFO
+    org.springframework.web: INFO
+    org.hibernate.SQL: WARN

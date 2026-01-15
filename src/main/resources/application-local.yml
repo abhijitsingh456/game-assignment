@@ -1,13 +1,13 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/games_dev
-    username: dev
-    password: dev
+    url: jdbc:postgresql://localhost:5432/gamedb
+    username: abhijit
+    password:
     driver-class-name: org.postgresql.Driver
 
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     show-sql: true
     properties:
       hibernate:

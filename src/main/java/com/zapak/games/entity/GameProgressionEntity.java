@@ -5,6 +5,8 @@ import com.zapak.games.enums.Level;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.Instant;
 
@@ -30,10 +32,11 @@ public class GameProgressionEntity {
     private Long score;
 
     //level auto updates on the score accumulated
-    @Column(name="level")
+    @Column(name = "level")
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     private Level level;
 
-    @Column(name="updated_on", nullable = false, updatable = false)
+    @Column(name="updated_on", nullable = false)
     private Instant updatedOn;
 
     @PrePersist

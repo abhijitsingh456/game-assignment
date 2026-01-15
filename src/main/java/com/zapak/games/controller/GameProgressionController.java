@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class GameProgressionController {
 
-    GameProgressionService gameProgressionService;
+    private final GameProgressionService gameProgressionService;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)

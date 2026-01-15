@@ -22,6 +22,7 @@ public class DeviceEntity {
     @Column(name = "unique_device_id")
     private String uniqueDeviceId;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "platform")
     private Platform platform;
 

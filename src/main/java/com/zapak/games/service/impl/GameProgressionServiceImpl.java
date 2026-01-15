@@ -21,12 +21,12 @@ import static com.zapak.games.enums.Level.*;
 @RequiredArgsConstructor
 public class GameProgressionServiceImpl implements GameProgressionService {
 
-    UserRepository userRepository;
-    GameRepository gameRepository;
-    GameRegistrationRepository gameRegistrationRepository;
-    RewardRepository rewardRepository;
-    RewardsEarnedRepository rewardsEarnedRepository;
-    GameProgressionRepository gameProgressionRepository;
+    private final UserRepository userRepository;
+    private final GameRepository gameRepository;
+    private final GameRegistrationRepository gameRegistrationRepository;
+    private final RewardRepository rewardRepository;
+    private final RewardsEarnedRepository rewardsEarnedRepository;
+    private final GameProgressionRepository gameProgressionRepository;
 
     @Override
     public GameProgressionResponse updateProgression(GameProgressionRequest gameProgressionRequest){
@@ -40,11 +40,18 @@ public class GameProgressionServiceImpl implements GameProgressionService {
         RewardsEntity rewardsEntity = rewardRepository.findById(gameProgressionRequest.getRewardId())
                 .orElseThrow(()->new ResourceNotFoundException("Reward does not exist"));
 
-        if(!gameRegistrationRepository.findByUser_UserIdAndGame_GameId(userEntity.getUserId(), gameEntity.getGameId())){
+        if(!gameRegistrationRepository.existsByUser_UserIdAndGame_GameId(userEntity.getUserId(), gameEntity.getGameId())){
             throw new ConflictException("User is not registered for the game");
         }
 
-        GameProgressionEntity gameProgressionEntity = new GameProgressionEntity();
+        GameProgressionEntity gameProgressionEntity =
+                gameProgressionRepository
+                        .findByUser_UserIdAndGame_GameId(
+                                gameProgressionRequest.getUserId(),
+                                gameProgressionRequest.getGameId()
+                        )
+                        .orElseGet(GameProgressionEntity::new);
+
         gameProgressionEntity.setUser(userEntity);
         gameProgressionEntity.setGame(gameEntity);
 
@@ -65,7 +72,7 @@ public class GameProgressionServiceImpl implements GameProgressionService {
         rewardsEarnedEntity.setRewardsEntity(rewardsEntity);
         rewardsEarnedRepository.save(rewardsEarnedEntity);
 
-        return toGameProgressionResponse(gameProgressionEntity,rewardsEarnedEntity.getRewardsEarnedId());
+        return toGameProgressionResponse(gameProgressionRepository.save(gameProgressionEntity),rewardsEarnedEntity.getRewardsEarnedId());
     }
 
     private GameProgressionResponse toGameProgressionResponse(GameProgressionEntity gameProgressionEntity, Long rewardId){
@@ -75,7 +82,6 @@ public class GameProgressionServiceImpl implements GameProgressionService {
         gameProgressionResponse.setGameId(gameProgressionEntity.getGame().getGameId());
         gameProgressionResponse.setScore(gameProgressionEntity.getScore());
         gameProgressionResponse.setLevel(gameProgressionEntity.getLevel());
-        gameProgressionResponse.setRewardId(rewardId);
         gameProgressionResponse.setUpdatedOn(gameProgressionEntity.getUpdatedOn());
         return gameProgressionResponse;
     }

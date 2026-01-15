@@ -27,10 +27,10 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class GameRegistrationServiceImpl implements GameRegistrationService {
 
-    GameRegistrationRepository gameRegistrationRepository;
-    UserRepository userRepository;
-    DeviceRepository deviceRepository;
-    GameRepository gameRepository;
+    private final GameRegistrationRepository gameRegistrationRepository;
+    private final UserRepository userRepository;
+    private final DeviceRepository deviceRepository;
+    private final GameRepository gameRepository;
 
     @Override
     public GameRegistrationResponse createRegistration(GameRegistrationRequest gameRegistrationRequest){
@@ -44,6 +44,10 @@ public class GameRegistrationServiceImpl implements GameRegistrationService {
         GameEntity gameEntity = gameRepository.findById(gameRegistrationRequest.getGameId())
                 .orElseThrow(()->new ResourceNotFoundException("Game does not exist"));
 
+
+        if(gameRegistrationRepository.existsByUser_UserIdAndGame_GameId(userEntity.getUserId(), gameEntity.getGameId())){
+            throw new ConflictException("User already registered for the game");
+        }
 
         if(!Objects.equals(userEntity.getUserId(), deviceEntity.getUser().getUserId())){
             throw new ConflictException("Device Does Not belong to the User ID provided");

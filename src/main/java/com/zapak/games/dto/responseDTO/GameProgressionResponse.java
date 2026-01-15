@@ -12,7 +12,6 @@ public class GameProgressionResponse {
     private Long userId;
     private Long gameId;
     private Long score;
-    private Long rewardId;
     private Level level;
     private Instant updatedOn;
 }

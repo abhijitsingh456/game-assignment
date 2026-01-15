@@ -17,6 +17,7 @@ public class GameEntity {
     @Column(name="name")
     private String name;
 
-    @Column(name="platform")
+    @Enumerated(EnumType.STRING)
+    @Column(name = "platform")
     private Platform platform;
 }
